@@ -550,6 +550,70 @@ input:focus,select:focus,.searchbox:focus{
   box-shadow:0 0 12px -2px var(--glow-red);
 }
 
+/* Thoofan Kaani Telethon Schedule table */
+.thoofan-table-wrap{
+  background:var(--surface);
+  border:1px solid color-mix(in srgb,var(--accent) 28%,var(--line));
+  border-radius:16px;
+  overflow:hidden;
+  box-shadow:var(--shadow),0 0 26px -8px var(--glow-blue);
+}
+.thoofan-table{
+  width:100%;
+  border-collapse:collapse;
+  font-size:14px;
+}
+.thoofan-table th{
+  text-align:left;
+  padding:12px 16px;
+  font-size:11px;
+  font-weight:800;
+  text-transform:uppercase;
+  letter-spacing:.08em;
+  color:var(--muted);
+  background:var(--surface-2);
+  border-bottom:1px solid var(--line);
+}
+.thoofan-table td{
+  padding:11px 16px;
+  border-bottom:1px solid var(--line);
+  font-weight:600;
+}
+.thoofan-table tr:last-child td{border-bottom:none}
+.thoofan-table tr.day-thu td:first-child{border-left:4px solid var(--amber)}
+.thoofan-table tr.day-fri td:first-child{border-left:4px solid var(--green)}
+.thoofan-table tr.day-sat td:first-child{border-left:4px solid var(--accent)}
+.thoofan-table tr.day-thu{background:color-mix(in srgb,var(--amber) 5%,transparent)}
+.thoofan-table tr.day-fri{background:color-mix(in srgb,var(--green) 5%,transparent)}
+.thoofan-table tr.day-sat{background:color-mix(in srgb,var(--accent) 5%,transparent)}
+.thoofan-table tr.row-active{
+  background:color-mix(in srgb,var(--green) 16%,var(--surface))!important;
+  box-shadow:inset 0 0 18px -6px var(--glow-green);
+}
+.thoofan-table tr.row-next{
+  background:color-mix(in srgb,var(--accent) 13%,var(--surface))!important;
+}
+.thoofan-table tr.row-done{opacity:.58}
+.tab.thoofan-tab{
+  border-color:rgba(245,158,11,.55);
+  color:#d97706;
+  background:color-mix(in srgb,#f59e0b 10%,var(--surface));
+}
+html[data-theme="dark"] .tab.thoofan-tab{color:#fbbf24}
+.tab.thoofan-tab:hover:not(:disabled){
+  border-color:#f59e0b;
+  box-shadow:0 0 14px -3px rgba(245,158,11,.45);
+}
+.tab.thoofan-tab.active,html[data-theme="dark"] .tab.thoofan-tab.active{
+  background:linear-gradient(135deg,#f59e0b,#ea580c);
+  color:#fff;
+  border-color:transparent;
+  box-shadow:0 0 0 1px rgba(245,158,11,.4),0 0 20px -2px rgba(245,158,11,.55);
+}
+@media(max-width:620px){
+  .thoofan-table th,.thoofan-table td{padding:9px 10px;font-size:12.5px}
+}
+
 </style>
 
 </head>
@@ -601,7 +665,8 @@ input:focus,select:focus,.searchbox:focus{
   <div id="outsideNotice" class="notice hidden"></div>
 
   <div class="tabs" role="tablist">
-    <button class="tab active" data-tab="overview">Today</button>
+    <button class="tab thoofan-tab active" data-tab="thoofan">Thoofan Kani Live</button>
+    <button class="tab" data-tab="overview">Today</button>
     <button class="tab" data-tab="graphics">Graphics</button>
     <button class="tab" data-tab="news">News Duty</button>
     <button class="tab" data-tab="live">Live / Recording</button>
@@ -610,7 +675,7 @@ input:focus,select:focus,.searchbox:focus{
     <button class="tab" data-tab="admin">Admin</button>
   </div>
 
-  <section id="overview" class="panel">
+  <section id="overview" class="panel hidden">
     <div class="section">
       <div class="section-head"><h2>News & Social Media — Current Duty</h2><span class="sub" id="newsCurrentClock"></span></div>
       <div id="newsCurrent" class="grid current-news-grid"></div>
@@ -667,6 +732,17 @@ input:focus,select:focus,.searchbox:focus{
     </div>
   </section>
 
+  <section id="thoofan" class="panel">
+    <div class="section">
+      <div class="section-head"><h2>Thoofan Kaani Telethon — Current &amp; Next Duty</h2><span class="sub" id="thoofanClock"></span></div>
+      <div id="thoofanCurrent" class="grid current-news-grid"></div>
+    </div>
+    <div class="section">
+      <div class="section-head"><h2>Thoofan Kaani Telethon Live Schedule</h2><span class="sub">Thu 10 Dec – Sat 12 Dec 2026</span></div>
+      <div id="thoofanTable" class="thoofan-table-wrap"></div>
+    </div>
+  </section>
+
   <section id="staff" class="panel hidden">
     <div class="section">
       <div class="section-head"><h2>Find Staff</h2><span class="sub">Search name or RCN</span></div>
@@ -704,34 +780,6 @@ input:focus,select:focus,.searchbox:focus{
           </div>
         </div>
       </div>
-    </div>
-
-    <div id="rosterEditor" class="section hidden">
-      <div class="section-head"><h2>Adjust Roster</h2></div>
-      <form id="rosterForm" class="admin">
-        <div class="formgrid">
-          <label>Date<input name="date" type="date" required></label>
-          <label>Duty type<select name="category">
-            <option value="graphics">Graphics shift</option>
-            <option value="news">News duty / backup</option>
-            <option value="live">Regular LIVE / Recording</option>
-            <option value="daily">Daily task</option>
-          </select></label>
-          <label>Roster entry<select name="entry"></select></label>
-        </div>
-        <div class="formgrid2">
-          <label>Shift<input name="shift" placeholder="08:00 - 16:00, HOME, or OFF" maxlength="32"></label>
-          <label>Assigned staff<select name="staff"></select></label>
-          <label>Backup staff<select name="backup"></select></label>
-          <label>Start time<input name="start" type="time"></label>
-          <label>End time<input name="end" type="time"></label>
-        </div>
-        <div class="admin-actions">
-          <button class="primary" name="save" type="submit">Save roster change</button>
-          <button name="restore" type="button">Restore original</button>
-        </div>
-        <div id="rosterMessage" class="loginstatus" role="status"></div>
-      </form>
     </div>
 
     <div id="adminEditor" class="section hidden">
@@ -810,61 +858,11 @@ input:focus,select:focus,.searchbox:focus{
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
-const BASE_ROSTER = {"dates":["2026-12-04","2026-12-05","2026-12-06","2026-12-07","2026-12-08","2026-12-09","2026-12-10","2026-12-11","2026-12-12","2026-12-13","2026-12-14","2026-12-15","2026-12-16","2026-12-17","2026-12-18","2026-12-19","2026-12-20","2026-12-21"],"graphics":{"LAI (1059)":["14:00 -22:00 HOME","OFF","10:00 - 18:00 HOME","10:00 - 18:00 HOME","10:00 - 18:00 HOME","10:00 - 18:00 HOME","8:00 - 16:00","OFF","12:00 -20:00 HOME","8:00 - 16:00","10:00 - 18:00 HOME","10:00 - 18:00 HOME","8:00 - 16:00","OFF","14:00 -22:00 HOME","12:00 -20:00 HOME","10:00 - 18:00 HOME","8:00 - 16:00"],"AFNAN (1057)":["OFF","9:00 - 17:00 HOME","12:00 -20:00 HOME","9:00 - 17:00 HOME","8:00 - 16:00","16:00-00:00","OFF","14:00 -22:00 HOME","9:00 - 17:00 HOME","16:00-00:00 HOME","8:00 - 16:00","16:00-00:00 HOME","OFF","16:00-00:00","14:00 -22:00 HOME","9:00 - 17:00 HOME","12:00 -20:00 HOME","9:00 - 17:00 HOME"],"RAAI (1058)":["OFF","9:00 - 17:00 HOME","16:00-00:00 HOME","9:00 - 17:00 HOME","16:00-00:00 HOME","9:00 - 17:00 HOME","OFF","16:00-00:00 HOME","9:00 - 17:00 HOME","16:00-00:00 HOME","9:00 - 17:00 HOME","16:00-00:00 HOME","OFF","9:00 - 17:00 HOME","16:00-00:00 HOME","9:00 - 17:00 HOME","16:00-00:00 HOME","9:00 - 17:00 HOME"],"HUZAM (1119)":["OFF","16:00-00:00","8:00 - 16:00","8:00 - 16:00","8:00 - 16:00","8:00 - 16:00","16:00-00:00","OFF","16:00-00:00","8:00 - 16:00","8:00 - 16:00","8:00 - 16:00","OFF","16:00-00:00","8:00 - 16:00","8:00 - 16:00","8:00 - 16:00","8:00 - 16:00"],"ISMAIL (501)":["9:00 - 17:00","16:00-00:00","12:00 -20:00","8:00 - 16:00","OFF","12:00 -20:00","16:00-00:00","16:00-00:00","16:00-00:00","12:00 -20:00","OFF","12:00 -20:00","16:00-00:00","8:00 - 16:00","9:00 - 17:00","16:00-00:00","OFF","12:00 -20:00"],"RUWAY (186)":["16:00-00:00","14:00 -22:00","8:00 - 16:00","13:00 -21:00","OFF","16:00-00:00","14:00 -22:00","16:00-00:00","14:00 -22:00","16:00-00:00","OFF","13:00 -21:00","14:00 -22:00","8:00 - 16:00","16:00-00:00","14:00 -22:00","OFF","13:00 -21:00"],"HASSAN (392)":["16:00-00:00","16:00-00:00","14:00 -22:00","12:00 -20:00","16:00-00:00","OFF","12:00 -20:00","9:00 - 17:00","16:00-00:00","14:00 -22:00","12:00 -20:00","OFF","12:00 -20:00","16:00-00:00","14:00 -22:00","16:00-00:00","12:00 -20:00","OFF"],"RAIQ (959)":["16:00-00:00","12:00 - 20:00","12:00 - 20:00","OFF","12:00 - 20:00","14:00 - 22:00","12:00 - 20:00","14:00 - 22:00","12:00 - 20:00","OFF","12:00 - 20:00","14:00 - 22:00","12:00 - 20:00","12:00 - 20:00","14:00 - 22:00","OFF","12:00 - 20:00","14:00 - 22:00"],"IYAN (955)":["8:00 - 16:00","OFF","16:00-00:00","16:00-00:00","12:00 -20:00","8:00 - 16:00","16:00-00:00","OFF","16:00-00:00","16:00-00:00","16:00-00:00","16:00-00:00","16:00-00:00","OFF","16:00-00:00","16:00-00:00","16:00-00:00","16:00-00:00"],"WYL (346)":["16:00-00:00","14:00 -22:00","OFF","12:00 -20:00","12:00 -20:00","14:00 -22:00","16:00-00:00","16:00-00:00","OFF","12:00 -20:00","12:00 -20:00","12:00 -20:00","16:00-00:00","12:00 -20:00","OFF","14:00 -22:00","12:00 -20:00","12:00 -20:00"],"DISHALA (1054)":["OFF","OFF","9:00 - 17:00","9:00 - 17:00","9:00 - 17:00","9:00 - 17:00","9:00 - 17:00","OFF","OFF","9:00 - 17:00","9:00 - 17:00","9:00 - 17:00","9:00 - 17:00","9:00 - 17:00","OFF","OFF","9:00 - 17:00","9:00 - 17:00"],"ADHDHU (344)":["OFF","OFF","9:00 - 17:00","9:00 - 17:00","9:00 - 17:00","9:00 - 17:00","9:00 - 17:00","OFF","OFF","9:00 - 17:00","9:00 - 17:00","9:00 - 17:00","9:00 - 17:00","9:00 - 17:00","OFF","OFF","9:00 - 17:00","9:00 - 17:00"]},"live":{"HENDHUNU HENDHUNA":{"time":"07:30 - 10:00","assigned":[null,null,"RUWAY (186)","ISMAIL (501)","AFNAN (1057)","IYAN (955)","LAI (1059)",null,null,"LAI (1059)","AFNAN (1057)","HUZAM (1119)","LAI (1059)","RUWAY (186)",null,null,"HUZAM (1119)","LAI (1059)"],"backup":[null,null,"HUZAM (1119)","HUZAM (1119)","HUZAM (1119)","HUZAM (1119)","ISMAIL (501)",null,null,"HUZAM (1119)","HUZAM (1119)","LAI (1059)","ISMAIL (501)","ISMAIL (501)",null,null,"LAI (1059)","HUZAM (1119)"]},"KUDA MASSAIYKATHEH":{"time":"16:30 - 18:00","assigned":[null,"RUWAY (186)",null,null,"HASSAN (392)",null,null,null,"HASSAN (392)",null,null,"RUWAY (186)",null,null,null,"HASSAN (392)",null,null],"backup":[null,"HUZAM (1119)",null,null,"IYAN (955)",null,null,null,"HUZAM (1119)",null,null,"IYAN (955)",null,null,null,"ISMAIL (501)",null,null]},"WEEKEND VIBE":{"time":"22:00 - 23:30","assigned":[null,null,null,null,null,null,"ISMAIL (501)",null,null,null,null,null,null,"AFNAN (1057)",null,null,null,null],"backup":[null,null,null,null,null,null,"HUZAM (1119)",null,null,null,null,null,null,"HUZAM (1119)",null,null,null,null]}},"daily":{"HENDHUNU HENDHUNA DAILY WORKS":{"time":"14:00 - 16:00","assigned":[null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null]}},"news":{"09:00 - 12:00":["ISMAIL (501)","AFNAN (1057)","RUWAY (186)","ISMAIL (501)","AFNAN (1057)","IYAN (955)","LAI (1059)","HASSAN (392)","AFNAN (1057)","LAI (1059)","AFNAN (1057)","LAI (1059)","LAI (1059)","RUWAY (186)","ISMAIL (501)","AFNAN (1057)","LAI (1059)","LAI (1059)"],"12:00 - 15:00 (Friday 13:00-15:00)":["ISMAIL (501)","AFNAN (1057)","AFNAN (1057)","LAI (1059)","IYAN (955)","ISMAIL (501)","HASSAN (392)","HASSAN (392)","AFNAN (1057)","ISMAIL (501)","LAI (1059)","ISMAIL (501)","HASSAN (392)","ISMAIL (501)","ISMAIL (501)","LAI (1059)","AFNAN (1057)","AFNAN (1057)"],"15:00 - 18:00":["RAIQ (959)","RAIQ (959)","RAIQ (959)","RUWAY (186)","RAIQ (959)","RAIQ (959)","RAIQ (959)","RAIQ (959)","RAIQ (959)","ISMAIL (501)","RAIQ (959)","RAIQ (959)","RAIQ (959)","RAIQ (959)","RAIQ (959)","RUWAY (186)","RAIQ (959)","RAIQ (959)"],"BACK-UP DUTY 1":["IYAN (955)","HASSAN (392)","ISMAIL (501)","HASSAN (392)","HASSAN (392)","AFNAN (1057)","RUWAY (186)","ISMAIL (501)","HASSAN (392)","ISMAIL (501)","HASSAN (392)","RUWAY (186)","RUWAY (186)","HASSAN (392)","ISMAIL (501)","RUWAY (186)","HASSAN (392)","RUWAY (186)"],"18:00 - 21:00":["RUWAY (186)","HASSAN (392)","IYAN (955)","IYAN (955)","HASSAN (392)","AFNAN (1057)","IYAN (955)","RUWAY (186)","ISMAIL (501)","IYAN (955)","IYAN (955)","IYAN (955)","IYAN (955)","HASSAN (392)","RUWAY (186)","HASSAN (392)","IYAN (955)","IYAN (955)"],"21:00 - 00:00":["HASSAN (392)","HASSAN (392)","IYAN (955)","IYAN (955)","HASSAN (392)","AFNAN (1057)","IYAN (955)","ISMAIL (501)","IYAN (955)","IYAN (955)","IYAN (955)","AFNAN (1057)","ISMAIL (501)","HASSAN (392)","IYAN (955)","IYAN (955)","IYAN (955)","IYAN (955)"],"BACK-UP DUTY 2":["HASSAN (392)","RAIQ (959)","HASSAN (392)","RUWAY (186)","HASSAN (392)","RUWAY (186)","HASSAN (392)","HASSAN (392)","RUWAY (186)","RUWAY (186)","HASSAN (392)","ISMAIL (501)","HASSAN (392)","RAIQ (959)","HASSAN (392)","ISMAIL (501)","HASSAN (392)","IYAN (955)"]},"contacts":[["ISMAIL (501)","753 2887"],["RUWAY (186)","773 4007"],["HASSAN (392)","782 3393"],["RAIQ (959)","731 1686"],["IYAN (955)","723 4951"],["WYL (346)","788 7524"],["AFNAN (1057)","784 2000"],["DISHALA (1054)","748 3457"],["LAI (1059)","733 5880"],["HUZAM (1119)","991-8437"]]};
+const DATA = {"dates":["2026-12-04","2026-12-05","2026-12-06","2026-12-07","2026-12-08","2026-12-09","2026-12-10","2026-12-11","2026-12-12","2026-12-13","2026-12-14","2026-12-15","2026-12-16","2026-12-17","2026-12-18","2026-12-19","2026-12-20","2026-12-21"],"graphics":{"LAI (1059)":["14:00 -22:00 HOME","OFF","10:00 - 18:00 HOME","10:00 - 18:00 HOME","10:00 - 18:00 HOME","10:00 - 18:00 HOME","8:00 - 16:00","OFF","12:00 -20:00 HOME","8:00 - 16:00","10:00 - 18:00 HOME","10:00 - 18:00 HOME","8:00 - 16:00","OFF","14:00 -22:00 HOME","12:00 -20:00 HOME","10:00 - 18:00 HOME","8:00 - 16:00"],"AFNAN (1057)":["OFF","9:00 - 17:00 HOME","12:00 -20:00 HOME","9:00 - 17:00 HOME","8:00 - 16:00","16:00-00:00","OFF","14:00 -22:00 HOME","9:00 - 17:00 HOME","16:00-00:00 HOME","8:00 - 16:00","16:00-00:00 HOME","OFF","16:00-00:00","14:00 -22:00 HOME","9:00 - 17:00 HOME","12:00 -20:00 HOME","9:00 - 17:00 HOME"],"RAAI (1058)":["OFF","9:00 - 17:00 HOME","16:00-00:00 HOME","9:00 - 17:00 HOME","16:00-00:00 HOME","9:00 - 17:00 HOME","OFF","16:00-00:00 HOME","9:00 - 17:00 HOME","16:00-00:00 HOME","9:00 - 17:00 HOME","16:00-00:00 HOME","OFF","9:00 - 17:00 HOME","16:00-00:00 HOME","9:00 - 17:00 HOME","16:00-00:00 HOME","9:00 - 17:00 HOME"],"HUZAM (1119)":["OFF","16:00-00:00","8:00 - 16:00","8:00 - 16:00","8:00 - 16:00","8:00 - 16:00","16:00-00:00","OFF","16:00-00:00","8:00 - 16:00","8:00 - 16:00","8:00 - 16:00","OFF","16:00-00:00","8:00 - 16:00","8:00 - 16:00","8:00 - 16:00","8:00 - 16:00"],"ISMAIL (501)":["9:00 - 17:00","16:00-00:00","12:00 -20:00","8:00 - 16:00","OFF","12:00 -20:00","16:00-00:00","16:00-00:00","16:00-00:00","12:00 -20:00","OFF","12:00 -20:00","16:00-00:00","8:00 - 16:00","9:00 - 17:00","16:00-00:00","OFF","12:00 -20:00"],"RUWAY (186)":["16:00-00:00","14:00 -22:00","8:00 - 16:00","13:00 -21:00","OFF","16:00-00:00","14:00 -22:00","16:00-00:00","14:00 -22:00","16:00-00:00","OFF","13:00 -21:00","14:00 -22:00","8:00 - 16:00","16:00-00:00","14:00 -22:00","OFF","13:00 -21:00"],"HASSAN (392)":["16:00-00:00","16:00-00:00","14:00 -22:00","12:00 -20:00","16:00-00:00","OFF","12:00 -20:00","9:00 - 17:00","16:00-00:00","14:00 -22:00","12:00 -20:00","OFF","12:00 -20:00","16:00-00:00","14:00 -22:00","16:00-00:00","12:00 -20:00","OFF"],"RAIQ (959)":["16:00-00:00","12:00 - 20:00","12:00 - 20:00","OFF","12:00 - 20:00","14:00 - 22:00","12:00 - 20:00","14:00 - 22:00","12:00 - 20:00","OFF","12:00 - 20:00","14:00 - 22:00","12:00 - 20:00","12:00 - 20:00","14:00 - 22:00","OFF","12:00 - 20:00","14:00 - 22:00"],"IYAN (955)":["8:00 - 16:00","OFF","16:00-00:00","16:00-00:00","12:00 -20:00","8:00 - 16:00","16:00-00:00","OFF","16:00-00:00","16:00-00:00","16:00-00:00","16:00-00:00","16:00-00:00","OFF","16:00-00:00","16:00-00:00","16:00-00:00","16:00-00:00"],"WYL (346)":["16:00-00:00","14:00 -22:00","OFF","12:00 -20:00","12:00 -20:00","14:00 -22:00","16:00-00:00","16:00-00:00","OFF","12:00 -20:00","12:00 -20:00","12:00 -20:00","16:00-00:00","12:00 -20:00","OFF","14:00 -22:00","12:00 -20:00","12:00 -20:00"],"DISHALA (1054)":["OFF","OFF","9:00 - 17:00","9:00 - 17:00","9:00 - 17:00","9:00 - 17:00","9:00 - 17:00","OFF","OFF","9:00 - 17:00","9:00 - 17:00","9:00 - 17:00","9:00 - 17:00","9:00 - 17:00","OFF","OFF","9:00 - 17:00","9:00 - 17:00"],"ADHDHU (344)":["OFF","OFF","9:00 - 17:00","9:00 - 17:00","9:00 - 17:00","9:00 - 17:00","9:00 - 17:00","OFF","OFF","9:00 - 17:00","9:00 - 17:00","9:00 - 17:00","9:00 - 17:00","9:00 - 17:00","OFF","OFF","9:00 - 17:00","9:00 - 17:00"]},"live":{"HENDHUNU HENDHUNA":{"time":"07:30 - 10:00","assigned":[null,null,"RUWAY (186)","ISMAIL (501)","AFNAN (1057)","IYAN (955)","LAI (1059)",null,null,"LAI (1059)","AFNAN (1057)","HUZAM (1119)","LAI (1059)","RUWAY (186)",null,null,"HUZAM (1119)","LAI (1059)"],"backup":[null,null,"HUZAM (1119)","HUZAM (1119)","HUZAM (1119)","HUZAM (1119)","ISMAIL (501)",null,null,"HUZAM (1119)","HUZAM (1119)","LAI (1059)","ISMAIL (501)","ISMAIL (501)",null,null,"LAI (1059)","HUZAM (1119)"]},"KUDA MASSAIYKATHEH":{"time":"16:30 - 18:00","assigned":[null,"RUWAY (186)",null,null,"HASSAN (392)",null,null,null,null,null,null,"RUWAY (186)",null,null,null,"HASSAN (392)",null,null],"backup":[null,"HUZAM (1119)",null,null,"IYAN (955)",null,null,null,null,null,null,"IYAN (955)",null,null,null,"ISMAIL (501)",null,null]},"WEEKEND VIBE":{"time":"22:00 - 23:30","assigned":[null,null,null,null,null,null,null,null,null,null,null,null,null,"AFNAN (1057)",null,null,null,null],"backup":[null,null,null,null,null,null,null,null,null,null,null,null,null,"HUZAM (1119)",null,null,null,null]}},"daily":{"HENDHUNU HENDHUNA DAILY WORKS":{"time":"14:00 - 16:00","assigned":[null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null]}},"news":{"09:00 - 12:00":["ISMAIL (501)","AFNAN (1057)","RUWAY (186)","ISMAIL (501)","AFNAN (1057)","IYAN (955)","LAI (1059)","HASSAN (392)","AFNAN (1057)","LAI (1059)","AFNAN (1057)","LAI (1059)","LAI (1059)","RUWAY (186)","ISMAIL (501)","AFNAN (1057)","LAI (1059)","LAI (1059)"],"12:00 - 15:00 (Friday 13:00-15:00)":["ISMAIL (501)","AFNAN (1057)","AFNAN (1057)","LAI (1059)","IYAN (955)","ISMAIL (501)","HASSAN (392)","HASSAN (392)","AFNAN (1057)","ISMAIL (501)","LAI (1059)","ISMAIL (501)","HASSAN (392)","ISMAIL (501)","ISMAIL (501)","LAI (1059)","AFNAN (1057)","AFNAN (1057)"],"15:00 - 18:00":["RAIQ (959)","RAIQ (959)","RAIQ (959)","RUWAY (186)","RAIQ (959)","RAIQ (959)","RAIQ (959)","RAIQ (959)","RAIQ (959)","ISMAIL (501)","RAIQ (959)","RAIQ (959)","RAIQ (959)","RAIQ (959)","RAIQ (959)","RUWAY (186)","RAIQ (959)","RAIQ (959)"],"BACK-UP DUTY 1":["IYAN (955)","HASSAN (392)","ISMAIL (501)","HASSAN (392)","HASSAN (392)","AFNAN (1057)","RUWAY (186)","ISMAIL (501)","HASSAN (392)","ISMAIL (501)","HASSAN (392)","RUWAY (186)","RUWAY (186)","HASSAN (392)","ISMAIL (501)","RUWAY (186)","HASSAN (392)","RUWAY (186)"],"18:00 - 21:00":["RUWAY (186)","HASSAN (392)","IYAN (955)","IYAN (955)","HASSAN (392)","AFNAN (1057)","IYAN (955)","RUWAY (186)","ISMAIL (501)","IYAN (955)","IYAN (955)","IYAN (955)","IYAN (955)","HASSAN (392)","RUWAY (186)","HASSAN (392)","IYAN (955)","IYAN (955)"],"21:00 - 00:00":["HASSAN (392)","HASSAN (392)","IYAN (955)","IYAN (955)","HASSAN (392)","AFNAN (1057)","IYAN (955)","ISMAIL (501)","IYAN (955)","IYAN (955)","IYAN (955)","AFNAN (1057)","ISMAIL (501)","HASSAN (392)","IYAN (955)","IYAN (955)","IYAN (955)","IYAN (955)"],"BACK-UP DUTY 2":["HASSAN (392)","RAIQ (959)","HASSAN (392)","RUWAY (186)","HASSAN (392)","RUWAY (186)","HASSAN (392)","HASSAN (392)","RUWAY (186)","RUWAY (186)","HASSAN (392)","ISMAIL (501)","HASSAN (392)","RAIQ (959)","HASSAN (392)","ISMAIL (501)","HASSAN (392)","IYAN (955)"]},"contacts":[["ISMAIL (501)","753 2887"],["RUWAY (186)","773 4007"],["HASSAN (392)","782 3393"],["RAIQ (959)","731 1686"],["IYAN (955)","723 4951"],["WYL (346)","788 7524"],["AFNAN (1057)","784 2000"],["DISHALA (1054)","748 3457"],["LAI (1059)","733 5880"],["HUZAM (1119)","991-8437"]]};
 const SUPABASE_URL = "https://eqlmwfaovypbhvcgrjyu.supabase.co";
 const SUPABASE_PUBLISHABLE_KEY = "sb_publishable_rAVR70jh3phAYEeTM2YJRg_NQO3aQIb";
 const ADMIN_USER_ID = "b13a6e26-3733-473f-9e66-d1f0f36dbeb1";
 const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY);
-let DATA = BASE_ROSTER;
-let rosterOverrides = [];
-let rosterLoadError = "";
-let rosterLoadVersion = 0;
-
-function applyRosterOverrides(rows){
-  const roster = JSON.parse(JSON.stringify(BASE_ROSTER));
-  for(const {duty_date,category,entry,value} of rows){
-    if(!Object.hasOwn(roster,category) || !Object.hasOwn(roster[category],entry) || !value) continue;
-    let i = roster.dates.indexOf(duty_date);
-    if(i<0) i = roster.dates.push(duty_date)-1;
-    const item = roster[category][entry];
-    if(category==="graphics") item[i] = value.shift;
-    if(category==="news") item[i] = value.staff;
-    if(category==="daily" || category==="live") item.assigned[i] = value.staff;
-    if(category==="live"){
-      item.backup[i] = value.backup;
-      if(value.time) (item.changedTimes ??= {})[i] = value.time;
-    }
-  }
-  return roster;
-}
-
-async function loadRosterOverrides(){
-  const version = ++rosterLoadVersion;
-  try{
-    const rows = [];
-    for(let offset=0;;offset+=500){
-      const {data,error} = await sb.from("roster_overrides")
-        .select("duty_date,category,entry,value")
-        .order("duty_date").order("category").order("entry").range(offset,offset+499);
-      if(error) throw error;
-      rows.push(...data);
-      if(data.length<500) break;
-    }
-    if(version!==rosterLoadVersion) return;
-    DATA = applyRosterOverrides(rows);
-    rosterOverrides = rows;
-    rosterLoadError = "";
-  }catch(error){
-    if(version!==rosterLoadVersion) return;
-    rosterLoadError = "Could not load manual roster changes. Verify that the roster_overrides table is available in Supabase.";
-    console.error(rosterLoadError,error);
-  }
-}
-
-function liveTime(program,i){
-  return program.changedTimes?.[i] || program.time;
-}
-
 let currentSession = null;
 
 
@@ -1083,14 +1081,14 @@ function regularLiveCard(program,o,i){
   const a=effectiveLiveAssignment(program,o,i);
   if(!a.scheduled) return "";
 
-  const liveNow=isNow(liveTime(o,i),selected);
+  const liveNow=isNow(o.time,selected);
   const backupLeave=a.backup?activeLeaveFor(a.backup):null;
 
   if(a.isCover){
     const backupUnavailable=!!backupLeave;
     return `<div class="card live-card ${backupUnavailable?`leave-card ${leaveTypeInfo(backupLeave.type).card}`:""}">
       <div class="person">${esc(cleanName(a.person||"Unassigned"))}</div>
-      <div class="time">${esc(program)} · ${esc(liveTime(o,i))}</div>
+      <div class="time">${esc(program)} · ${esc(o.time)}</div>
       <div class="cover-note">Scheduled: ${esc(cleanName(a.scheduled))} · SICK LEAVE</div>
       <div class="meta">
         <span class="badge live">LIVE</span>
@@ -1105,7 +1103,7 @@ function regularLiveCard(program,o,i){
   if(a.sickLeave && !a.backup){
     return `<div class="card live-card leave-card ${leaveTypeInfo(a.sickLeave.type).card}">
       <div class="person">UNASSIGNED — NO BACKUP</div>
-      <div class="time">${esc(program)} · ${esc(liveTime(o,i))}</div>
+      <div class="time">${esc(program)} · ${esc(o.time)}</div>
       <div class="cover-note">Scheduled: ${esc(cleanName(a.scheduled))} · SICK LEAVE</div>
       <div class="meta">
         <span class="badge live">LIVE</span>
@@ -1118,7 +1116,7 @@ function regularLiveCard(program,o,i){
   return dutyCard(
     program,
     a.person,
-    liveTime(o,i),
+    o.time,
     'live-card',
     `<span class="badge live">LIVE</span>${liveNow?'<span class="badge live-now">LIVE NOW</span>':""}${a.backup?`<span class="badge backup">Backup: ${esc(cleanName(a.backup))}</span>${activeLeaveFor(a.backup)?'<span class="badge cover">BACKUP ON LEAVE</span>':''}`:""}`
   );
@@ -1215,6 +1213,106 @@ function renderCurrentNews(i){
   box.innerHTML=parts.join("");
 }
 
+const THOOFAN_SCHEDULE=[
+  {day:"Thu 10 Dec",date:"2026-12-10",cls:"day-thu",time:"10:30–12:00",staff:"RUWAY (186)"},
+  {day:"Thu 10 Dec",date:"2026-12-10",cls:"day-thu",time:"16:00–20:00",staff:"HASSAN (392)"},
+  {day:"Thu 10 Dec",date:"2026-12-10",cls:"day-thu",time:"20:00–00:00",staff:"ISMAIL (501)"},
+  {day:"Fri 11 Dec",date:"2026-12-11",cls:"day-fri",time:"00:00–04:00",staff:"IYAN (955)"},
+  {day:"Fri 11 Dec",date:"2026-12-11",cls:"day-fri",time:"04:00–08:00",staff:"RAIQ (959)"},
+  {day:"Fri 11 Dec",date:"2026-12-11",cls:"day-fri",time:"08:00–12:00",staff:"HUZAM (1119)"},
+  {day:"Fri 11 Dec",date:"2026-12-11",cls:"day-fri",time:"12:00–16:00",staff:"WYL (346)"},
+  {day:"Fri 11 Dec",date:"2026-12-11",cls:"day-fri",time:"16:00–20:00",staff:"ISMAIL (501)"},
+  {day:"Fri 11 Dec",date:"2026-12-11",cls:"day-fri",time:"20:00–00:00",staff:"IYAN (955)"},
+  {day:"Sat 12 Dec",date:"2026-12-12",cls:"day-sat",time:"00:00–04:00",staff:"RAIQ (959)"},
+  {day:"Sat 12 Dec",date:"2026-12-12",cls:"day-sat",time:"04:00–08:00",staff:"HUZAM (1119)"},
+  {day:"Sat 12 Dec",date:"2026-12-12",cls:"day-sat",time:"08:00–12:00",staff:"WYL (346)"},
+  {day:"Sat 12 Dec",date:"2026-12-12",cls:"day-sat",time:"12:00–16:00",staff:"AFNAN (1057)"},
+  {day:"Sat 12 Dec",date:"2026-12-12",cls:"day-sat",time:"16:00–20:00",staff:"RUWAY (186)"},
+  {day:"Sat 12 Dec",date:"2026-12-12",cls:"day-sat",time:"20:00–00:00",staff:"ISMAIL (501)"}
+];
+
+function formatDurationMins(mins){
+  if(mins<60) return `${mins} min`;
+  const h=Math.floor(mins/60),m=mins%60;
+  return m?`${h}h ${m}m`:`${h}h`;
+}
+
+function renderThoofan(){
+  const curBox=document.getElementById("thoofanCurrent");
+  const tblBox=document.getElementById("thoofanTable");
+  if(!curBox || !tblBox) return;
+
+  const now=new Date();
+  const slots=THOOFAN_SCHEDULE.map((item,idx)=>{
+    const base=new Date(item.date+"T12:00:00");
+    const parsed=parseTimeRange(item.time.replace(/[–—]/g,"-"),base);
+    return {...item,idx,start:parsed[0],end:parsed[1]};
+  });
+
+  const current=slots.find(s=>now>=s.start && now<s.end) || null;
+  const next=slots.find(s=>s.start>now) || null;
+
+  const parts=[];
+  if(current){
+    const endMins=Math.max(0,Math.round((current.end-now)/60000));
+    parts.push(`<div class="card live-card current-duty-card">
+      <div class="duty-kicker current"><span class="blink-dot"></span>Active now</div>
+      <div class="person">${esc(cleanName(current.staff))}</div>
+      <div class="time">${esc(current.day)} · ${esc(current.time)} · Thoofan Kaani Telethon</div>
+      <div class="meta">
+        <span class="badge live-now">LIVE NOW</span>
+        <span class="badge">Ends in ${formatDurationMins(endMins)}</span>
+      </div>
+    </div>`);
+  }else{
+    const finishedAll=!next && slots.every(s=>now>=s.end);
+    parts.push(`<div class="card live-card">
+      <div class="duty-kicker next">Current duty</div>
+      <div class="person">${finishedAll?"TELETHON COMPLETED":"NO LIVE DUTY RIGHT NOW"}</div>
+      <div class="time">${finishedAll?"All Thoofan Kaani Telethon slots have finished.":"Between scheduled Thoofan Kaani Telethon slots."}</div>
+    </div>`);
+  }
+
+  if(next){
+    const startMins=Math.max(0,Math.round((next.start-now)/60000));
+    parts.push(`<div class="card live-card up-next-card">
+      <div class="duty-kicker next">Up next</div>
+      <div class="person">${esc(cleanName(next.staff))}</div>
+      <div class="time">${esc(next.day)} · ${esc(next.time)} · Thoofan Kaani Telethon</div>
+      <div class="meta">
+        <span class="badge backup">UP NEXT</span>
+        <span class="badge">Starts in ${formatDurationMins(startMins)}</span>
+      </div>
+    </div>`);
+  }
+  curBox.innerHTML=parts.join("");
+
+  const rowsHtml=slots.map(s=>{
+    const isCur=current && s.idx===current.idx;
+    const isNext=next && s.idx===next.idx;
+    const isDone=now>=s.end;
+    const rowCls=[s.cls,isCur?"row-active":isNext?"row-next":isDone?"row-done":""].filter(Boolean).join(" ");
+    const statusBadge=isCur
+      ? `<span class="badge live-now">LIVE NOW</span>`
+      : isNext
+        ? `<span class="badge backup">UP NEXT</span>`
+        : isDone
+          ? `<span class="badge off">DONE</span>`
+          : `<span class="badge">SCHEDULED</span>`;
+    return `<tr class="${rowCls}">
+      <td>${esc(s.day)}</td>
+      <td>${esc(s.time)}</td>
+      <td>${esc(cleanName(s.staff))}</td>
+      <td>${statusBadge}</td>
+    </tr>`;
+  }).join("");
+
+  tblBox.innerHTML=`<table class="thoofan-table">
+    <thead><tr><th>Day</th><th>Time</th><th>Staff</th><th>Status</th></tr></thead>
+    <tbody>${rowsHtml}</tbody>
+  </table>`;
+}
+
 function renderLeaveToday(){
   const box=document.getElementById("leaveToday");
   if(!box) return;
@@ -1252,8 +1350,8 @@ function render(){
   const outside=document.getElementById('outsideNotice');
   if(i<0){
     outside.classList.remove('hidden');
-    outside.innerHTML=`No published roster for this date. Published roster: <strong>${esc(prettyDateShort(BASE_ROSTER.dates[0]))} – ${esc(prettyDateShort(BASE_ROSTER.dates.at(-1)))}</strong>. <button id="gotoStart" style="margin-left:8px">Go to roster start</button>`;
-    setTimeout(()=>document.getElementById('gotoStart')?.addEventListener('click',()=>{selected=new Date(BASE_ROSTER.dates[0]+"T12:00:00");render()}),0);
+    outside.innerHTML=`No published roster for this date. Current file covers <strong>4–21 December 2026</strong>. <button id="gotoStart" style="margin-left:8px">Go to 4 Dec</button>`;
+    setTimeout(()=>document.getElementById('gotoStart')?.addEventListener('click',()=>{selected=new Date('2026-12-04T12:00:00');render()}),0);
   } else outside.classList.add('hidden');
 
   // Order: earliest shift start first (8:00, 9:00, 10:00 …), then staff on leave, then OFF last.
@@ -1269,10 +1367,9 @@ function render(){
     .sort((a,b)=>a.r[0]-b.r[0]||a.r[1]-b.r[1]||a.r[2]-b.r[2]||a.idx-b.idx)
     .map(x=>x.n);
   document.getElementById('graphicsList').innerHTML = i<0?empty('No roster for this date.'):
-    orderedStaff.filter(n=>i<BASE_ROSTER.dates.length || DATA.graphics[n][i]).map(n=>graphicsCard(n,DATA.graphics[n][i])).join('') || empty('No graphics shift for this date.');
+    orderedStaff.map(n=>graphicsCard(n,DATA.graphics[n][i])).join('');
 
   const newsHtml=i<0?empty('No roster for this date.'):Object.entries(DATA.news).map(([slot,arr])=>{
-    if(i>=BASE_ROSTER.dates.length && !arr[i]) return '';
     const backup=/BACK-UP/i.test(slot);
     if(backup){
       const person=arr[i];
@@ -1300,7 +1397,7 @@ function render(){
 
     return dutyCard(range,assignment.person,'','news-card',
       `<span class="badge">NEWS DUTY</span>${isActive?'<span class="badge on">ACTIVE NOW</span>':''}`);
-  }).join('') || empty('No news duty for this date.');
+  }).join('');
   document.getElementById('newsList').innerHTML=newsHtml;
   document.getElementById('newsToday').innerHTML=newsHtml;
 
@@ -1347,6 +1444,7 @@ function render(){
 
   renderLeaveToday();
   renderCurrentNews(i);
+  renderThoofan();
   renderOnNow(i);
   renderStaff();
   renderSpecialAdmin();
@@ -1393,14 +1491,14 @@ function renderOnNow(i){
       }
     });
     Object.entries(DATA.live).forEach(([program,o])=>{
-      if(!isNow(liveTime(o,i),selected)) return;
+      if(!isNow(o.time,selected)) return;
       const a=effectiveLiveAssignment(program,o,i);
 
       if(a.isCover && a.person && !activeLeaveFor(a.person)){
         out.push(dutyCard(
           program,
           a.person,
-          liveTime(o,i),
+          o.time,
           'live-card',
           `<span class="badge live-now">LIVE NOW</span><span class="badge covering">COVERING SICK LEAVE</span>`,
           {cover:false}
@@ -1409,7 +1507,7 @@ function renderOnNow(i){
         out.push(dutyCard(
           program,
           a.person,
-          liveTime(o,i),
+          o.time,
           'live-card',
           '<span class="badge live-now">LIVE NOW</span>',
           {cover:false}
@@ -1439,12 +1537,12 @@ function renderStaff(){
       const info=leaveTypeInfo(lv.type);
       parts.push(`<strong>${esc(info.label)}:</strong> ${esc(leaveRangeText(lv))}${lv.notes?` · ${esc(lv.notes)}`:''}`);
     }
-    if(i>=0 && DATA.graphics[n][i]) parts.push(`<strong>Graphics:</strong> ${esc(DATA.graphics[n][i])}`);
+    if(i>=0) parts.push(`<strong>Graphics:</strong> ${esc(DATA.graphics[n][i])}`);
     if(i>=0) Object.entries(DATA.news).forEach(([slot,arr])=>{if(cleanName(arr[i])===cleanName(n))parts.push(`<strong>News:</strong> ${esc(slot)}`)});
     if(i>=0) Object.entries(DATA.live).forEach(([p,o])=>{
       const a=effectiveLiveAssignment(p,o,i);
       if(cleanName(a.scheduled)===cleanName(n)){
-        parts.push(`<strong>Live:</strong> ${esc(p)} · ${esc(liveTime(o,i))}${a.isCover?' · SICK LEAVE — BACKUP COVERING':''}`);
+        parts.push(`<strong>Live:</strong> ${esc(p)} · ${esc(o.time)}${a.isCover?' · SICK LEAVE — BACKUP COVERING':''}`);
       }
       if(cleanName(a.backup)===cleanName(n)){
         parts.push(`<strong>Live Backup:</strong> ${esc(p)}${a.isCover?' · COVERING SICK LEAVE':''}`);
@@ -1522,7 +1620,8 @@ function tick(){
   const nowText=new Date().toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit'});
   document.getElementById('clock').textContent=nowText;
   const nc=document.getElementById('newsCurrentClock');if(nc)nc.textContent=nowText;
-  renderLeaveToday();renderCurrentNews(idx());renderOnNow(idx());
+  const tc=document.getElementById('thoofanClock');if(tc)tc.textContent=nowText;
+  renderLeaveToday();renderCurrentNews(idx());renderThoofan();renderOnNow(idx());
 }
 document.getElementById('prev').addEventListener('click',()=>{selected.setDate(selected.getDate()-1);render()});
 document.getElementById('next').addEventListener('click',()=>{selected.setDate(selected.getDate()+1);render()});
@@ -1538,120 +1637,6 @@ const opts=['<option value="">None</option>',...staffNames.map(n=>`<option>${esc
 document.getElementById('spStaff').innerHTML=staffNames.map(n=>`<option>${esc(n)}</option>`).join('');
 document.getElementById('spBackup').innerHTML=opts;
 document.getElementById('lvStaff').innerHTML=staffNames.map(n=>`<option>${esc(n)}</option>`).join('');
-
-const rosterEditor = document.getElementById("rosterEditor");
-const rosterForm = document.getElementById("rosterForm");
-const fields = rosterForm.elements;
-const rosterStaffOptions = opts.replace('>None<', '>Unassigned<');
-fields.staff.innerHTML = rosterStaffOptions;
-fields.backup.innerHTML = opts;
-fields.date.value = ymd(selected);
-
-function rosterTarget(){
-  return {duty_date:fields.date.value, category:fields.category.value, entry:fields.entry.value};
-}
-
-function refreshRosterEditor(updateEntries=false){
-  const category = fields.category.value;
-  if(updateEntries){
-    fields.entry.innerHTML = Object.keys(BASE_ROSTER[category]).map(entry=>
-      `<option value="${esc(entry)}">${esc(entry)}</option>`).join("");
-  }
-
-  const target = rosterTarget();
-  const i = DATA.dates.indexOf(target.duty_date);
-  const entry = DATA[category][target.entry];
-  const live = category==="live";
-  const graphics = category==="graphics";
-  fields.staff.closest("label").classList.toggle("hidden",graphics);
-  fields.backup.closest("label").classList.toggle("hidden",!live);
-  fields.shift.closest("label").classList.toggle("hidden",!graphics);
-  fields.start.closest("label").classList.toggle("hidden",!live);
-  fields.end.closest("label").classList.toggle("hidden",!live);
-  fields.staff.value = (live || category==="daily" ? entry.assigned[i] : entry[i]) || "";
-  fields.backup.value = live ? entry.backup[i] || "" : "";
-  fields.shift.value = graphics ? entry[i] || "" : "";
-  const times = live ? liveTime(entry,i).match(/\d{1,2}:\d{2}/g) || [] : [];
-  fields.start.value = (times[0] || "").padStart(times[0] ? 5 : 0,"0");
-  fields.end.value = (times[1] || "").padStart(times[1] ? 5 : 0,"0");
-  fields.restore.disabled = !rosterOverrides.some(row=>
-    row.duty_date===target.duty_date && row.category===category && row.entry===target.entry);
-  setRosterMessage(rosterLoadError,!!rosterLoadError);
-}
-
-function setRosterMessage(message,error=false){
-  const status = document.getElementById("rosterMessage");
-  status.textContent = message;
-  status.classList.toggle("bad",error);
-}
-
-fields.category.addEventListener("change",()=>refreshRosterEditor(true));
-fields.entry.addEventListener("change",()=>refreshRosterEditor());
-fields.date.addEventListener("change",()=>refreshRosterEditor());
-refreshRosterEditor(true);
-
-async function writeRosterOverride(restore){
-  if(!isAdminSession() || fields.save.disabled) return;
-  const target = rosterTarget();
-  if(!fields.date.reportValidity()) return;
-
-  const value = {};
-  if(target.category==="graphics"){
-    const shift = fields.shift.value.trim().toUpperCase();
-    const range = /^(?:[01]?\d|2[0-3]):[0-5]\d\s*-\s*(?:[01]?\d|2[0-3]):[0-5]\d(?:\s+HOME)?$/;
-    if(!restore && shift && shift!=="OFF" && !range.test(shift)){
-      setRosterMessage("Enter a shift like 08:00 - 16:00, add HOME if needed, or enter OFF.",true);
-      return;
-    }
-    value.shift = shift || null;
-  }else{
-    value.staff = fields.staff.value || null;
-    if(target.category==="live" && value.staff){
-      if(!restore && (!fields.start.value || !fields.end.value || fields.start.value===fields.end.value)){
-        setRosterMessage("Enter a start and end time that differ.",true);
-        return;
-      }
-      if(!restore && value.staff===fields.backup.value){
-        setRosterMessage("Choose a different person as backup.",true);
-        return;
-      }
-      value.backup = fields.backup.value || null;
-      value.time = `${fields.start.value} - ${fields.end.value}`;
-    }
-  }
-
-  const controls = [...fields];
-  const disabled = controls.map(control=>control.disabled);
-  controls.forEach(control=>control.disabled=true);
-  setRosterMessage(restore ? "Restoring roster entry…" : "Saving roster change…");
-  let written = false;
-  try{
-    const table = sb.from("roster_overrides");
-    const request = restore
-      ? table.delete().match(target)
-      : table.upsert({...target,value},{onConflict:"duty_date,category,entry"});
-    const {error} = await request;
-    if(error) throw error;
-    written = true;
-    await loadRosterOverrides();
-    render();
-  }catch(error){
-    setRosterMessage(error.message || "Could not save the roster change.",true);
-  }finally{
-    controls.forEach((control,i)=>control.disabled=disabled[i]);
-  }
-  if(written){
-    refreshRosterEditor();
-    if(rosterLoadError) setRosterMessage("Change saved, but the roster could not refresh. "+rosterLoadError,true);
-    else setRosterMessage(restore ? "Original roster entry restored." : "Roster change saved.");
-  }
-}
-
-rosterForm.addEventListener("submit",event=>{
-  event.preventDefault();
-  writeRosterOverride(false);
-});
-fields.restore.addEventListener("click",()=>writeRosterOverride(true));
 
 function isAdminSession(){
   return !!(currentSession && currentSession.user && currentSession.user.id===ADMIN_USER_ID);
@@ -1672,8 +1657,6 @@ function updateAuthUI(){
   document.getElementById('loggedInBox').classList.toggle('hidden',!ok);
   document.getElementById('adminEditor').classList.toggle('hidden',!ok);
   document.getElementById('leaveEditor').classList.toggle('hidden',!ok);
-  if(ok && rosterEditor.classList.contains('hidden')) refreshRosterEditor();
-  rosterEditor.classList.toggle('hidden',!ok);
   if(ok){
     document.getElementById('adminIdentity').textContent=currentSession.user.email || 'Authorized administrator';
   }
@@ -1697,7 +1680,7 @@ document.getElementById('loginBtn').addEventListener('click',async()=>{
   }
   document.getElementById('adminPassword').value='';
   setLoginStatus('Signed in.',true,false);
-  await Promise.all([loadSpecials(),loadLeaves(),loadRosterOverrides()]); updateAuthUI(); render();
+  await Promise.all([loadSpecials(),loadLeaves()]); updateAuthUI(); render();
 });
 document.getElementById('adminPassword').addEventListener('keydown',e=>{if(e.key==='Enter')document.getElementById('loginBtn').click()});
 document.getElementById('logoutBtn').addEventListener('click',async()=>{
@@ -1705,7 +1688,7 @@ document.getElementById('logoutBtn').addEventListener('click',async()=>{
   currentSession=null;
   clearEditor();
   updateAuthUI();
-  await Promise.all([loadSpecials(),loadLeaves(),loadRosterOverrides()]); render();
+  await Promise.all([loadSpecials(),loadLeaves()]); render();
 });
 function clearEditor(){
   document.getElementById('editId').value='';
@@ -1909,16 +1892,15 @@ if(window.matchMedia){
     await sb.auth.signOut();
     currentSession=null;
   }
-  await Promise.all([loadSpecials(),loadLeaves(),loadRosterOverrides()]);
+  await Promise.all([loadSpecials(),loadLeaves()]);
   updateAuthUI();
-  if(isAdminSession()) refreshRosterEditor();
   clearEditor();
   clearLeaveEditor();
   render();
   tick();
   setInterval(tick,30000);
   setInterval(async()=>{
-    await Promise.all([loadSpecials(),loadLeaves(),loadRosterOverrides()]);
+    await Promise.all([loadSpecials(),loadLeaves()]);
     render();
   },60000);
 })();
