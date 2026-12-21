@@ -767,7 +767,7 @@ input:focus,select:focus,.searchbox:focus{
 
 
     <div id="leaveEditor" class="section hidden">
-      <div class="section-head"><h2 id="leaveEditorTitle">Leave Management</h2><span class="sub">Sick Leave · Annual Leave · FRL</span></div>
+      <div class="section-head"><h2 id="leaveEditorTitle">Leave Management</h2><span class="sub">Sick Leave · Annual Leave · FRL · Hajj / Umra · Other</span></div>
       <div class="admin">
         <input id="leaveEditId" type="hidden">
         <div class="formgrid">
@@ -776,6 +776,8 @@ input:focus,select:focus,.searchbox:focus{
             <option value="SICK_LEAVE">Sick Leave</option>
             <option value="ANNUAL_LEAVE">Annual Leave</option>
             <option value="FRL">FRL — Family Responsibility Leave</option>
+            <option value="HAJJ_UMRA">Hajj / Umra</option>
+            <option value="OTHER">Other</option>
           </select></label>
           <label>Status<select id="lvStatus">
             <option value="ACTIVE">ACTIVE</option>
@@ -958,6 +960,8 @@ function leaveTypeInfo(type){
   if(t==="SICK_LEAVE")return{label:"SICK LEAVE",cls:"sick",card:"leave-sick"};
   if(t==="ANNUAL_LEAVE")return{label:"ANNUAL LEAVE",cls:"annual",card:"leave-annual"};
   if(t==="FRL")return{label:"FRL",full:"Family Responsibility Leave",cls:"frl",card:"leave-frl"};
+  if(t==="HAJJ_UMRA")return{label:"HAJJ / UMRA",full:"Hajj / Umra Leave",cls:"frl",card:"leave-frl"};
+  if(t==="OTHER")return{label:"OTHER",full:"Other Leave",cls:"annual",card:"leave-annual"};
   return{label:t||"LEAVE",cls:"off",card:""};
 }
 function prettyDateShort(v){
